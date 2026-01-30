@@ -1,0 +1,402 @@
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                   RADIX SORT - BIG-OH COMPLEXITY ANALYSIS                    ║
+║                   CSC400 - Critical Thinking 5                               ║
+║                   Author: Joseph Pak                                         ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+═══════════════════════════════════════════════════════════════════════════════
+ALGORITHM OVERVIEW
+═══════════════════════════════════════════════════════════════════════════════
+
+Radix Sort is a non-comparative sorting algorithm that processes integers
+digit by digit, from least significant digit (LSD) to most significant digit
+(MSD). It uses counting sort as a stable subroutine for each digit position.
+
+Algorithm Type: Non-comparative, Stable Sorting Algorithm
+Approach: LSD (Least Significant Digit) Radix Sort
+Subroutine: Counting Sort for each digit position
+
+═══════════════════════════════════════════════════════════════════════════════
+TIME COMPLEXITY ANALYSIS
+═══════════════════════════════════════════════════════════════════════════════
+
+NOTATION:
+---------
+n = number of elements in the array
+d = number of digits in the maximum number
+k = range of possible digit values (for decimal: 0-9, so k = 10)
+
+MAIN ALGORITHM ANALYSIS:
+------------------------
+
+1. FINDING MAXIMUM VALUE: O(n)
+   --------------------------------
+   Code: getMax(arr)
+
+   Analysis:
+   - Must scan through all n elements to find maximum
+   - Single pass through array
+   - Constant time comparison for each element
+
+   Time: O(n)
+
+   Proof:
+   for (int i = 0; i < n; i++)  // n iterations
+       if (arr[i] > max)         // O(1) comparison
+
+   Total: n × O(1) = O(n)
+
+2. DIGIT POSITION LOOP: d iterations
+   ----------------------------------
+   Code: for (int exp = 1; max / exp > 0; exp *= 10)
+
+   Analysis:
+   - Number of iterations = number of digits in max
+   - For max = 783 (3 digits), loop runs 3 times
+   - For max = 9999 (4 digits), loop runs 4 times
+   - exp takes values: 1, 10, 100, 1000, ... until max/exp = 0
+
+   Number of iterations: d = ⌊log₁₀(max)⌋ + 1
+
+   For each iteration, counting sort is performed: O(n + k)
+
+3. COUNTING SORT PER DIGIT: O(n + k)
+   -----------------------------------
+   Code: countingSortByDigit(arr, exp)
+
+   Breaking down counting sort:
+
+   a) Initialize count array: O(k)
+      for (int i = 0; i < 10; i++)
+          count[i] = 0;
+      Time: 10 iterations = O(10) = O(k)
+
+   b) Count digit occurrences: O(n)
+      for (int i = 0; i < n; i++)
+          count[(arr[i] / exp) % 10]++;
+      Time: n iterations × O(1) = O(n)
+
+   c) Convert to cumulative counts: O(k)
+      for (int i = 1; i < 10; i++)
+          count[i] += count[i - 1];
+      Time: 9 iterations = O(10) = O(k)
+
+   d) Build output array: O(n)
+      for (int i = n - 1; i >= 0; i--)
+          output[count[digit] - 1] = arr[i];
+      Time: n iterations × O(1) = O(n)
+
+   e) Copy back to original: O(n)
+      for (int i = 0; i < n; i++)
+          arr[i] = output[i];
+      Time: n iterations × O(1) = O(n)
+
+   Total for counting sort:
+   O(k) + O(n) + O(k) + O(n) + O(n)
+   = O(3n + 2k)
+   = O(n + k)  [keeping both terms since k could be larger]
+
+OVERALL TIME COMPLEXITY:
+------------------------
+
+Combining all components:
+1. Find maximum: O(n)
+2. For each of d digits: O(n + k)
+
+Total = O(n) + d × O(n + k)
+      = O(n + d(n + k))
+      = O(n + dn + dk)
+      = O(n(1 + d) + dk)
+
+Since d is typically much smaller than n for practical integers:
+Final Time Complexity: O(d × (n + k))
+
+SIMPLIFIED FORM:
+For decimal numbers (k = 10):
+O(d × (n + 10)) = O(d × n)
+
+═══════════════════════════════════════════════════════════════════════════════
+COMPLEXITY FOR ASSIGNMENT ARRAY
+═══════════════════════════════════════════════════════════════════════════════
+
+Given array: [783, 99, 472, 182, 264, 543, 356, 295, 692, 491, 94]
+
+Parameters:
+- n = 11 (number of elements)
+- max = 783
+- d = 3 (number of digits in 783)
+- k = 10 (decimal digits 0-9)
+
+Calculation:
+Time = O(d × (n + k))
+     = O(3 × (11 + 10))
+     = O(3 × 21)
+     = O(63)
+     = O(n) when expressed in terms of n
+
+Actual operations:
+- Find max: 11 comparisons
+- Pass 1 (ones): 11 + 10 operations ≈ 21
+- Pass 2 (tens): 11 + 10 operations ≈ 21
+- Pass 3 (hundreds): 11 + 10 operations ≈ 21
+Total: 11 + 21 + 21 + 21 = 74 operations ≈ O(63)
+
+═══════════════════════════════════════════════════════════════════════════════
+BEST CASE, AVERAGE CASE, WORST CASE ANALYSIS
+═══════════════════════════════════════════════════════════════════════════════
+
+BEST CASE: O(d × (n + k))
+--------------------------
+Occurs when: All numbers have the same number of digits
+
+Even if the array is already sorted, radix sort must still:
+- Find the maximum (O(n))
+- Process all d digit positions (d × O(n + k))
+
+There is NO early termination in radix sort.
+
+Example: [1, 2, 3, 4, 5] (all 1 digit)
+Time: O(1 × (5 + 10)) = O(15)
+
+AVERAGE CASE: O(d × (n + k))
+----------------------------
+Occurs when: Typical random distribution of numbers
+
+The algorithm performs the same number of operations regardless of
+input distribution. The order of numbers doesn't affect runtime.
+
+Example: [783, 99, 472, ...] (mixed digits)
+Time: O(3 × (11 + 10)) = O(63)
+
+WORST CASE: O(d × (n + k))
+--------------------------
+Occurs when: Numbers have maximum number of digits
+
+All numbers have d digits requiring all d passes through counting sort.
+
+Example: [999, 888, 777, 666] (all 3 digits)
+Time: O(3 × (4 + 10)) = O(42)
+
+IMPORTANT OBSERVATION:
+All three cases have the SAME complexity O(d × (n + k)) because:
+1. Radix sort doesn't compare elements
+2. Always processes all d digit positions
+3. Number distribution doesn't affect algorithm flow
+
+═══════════════════════════════════════════════════════════════════════════════
+SPACE COMPLEXITY ANALYSIS
+═══════════════════════════════════════════════════════════════════════════════
+
+AUXILIARY SPACE USED:
+---------------------
+
+1. Maximum Value Variable: O(1)
+   int max
+
+2. Counting Sort Output Array: O(n)
+   Integer[] output = new Integer[n]
+   Stores temporary sorted values for current digit
+
+3. Count Array: O(k)
+   int[] count = new int[10]
+   Stores count of each digit (0-9)
+
+4. Loop Variables: O(1)
+   int exp, int i, int digit
+   Constant number of integer variables
+
+TOTAL AUXILIARY SPACE:
+O(1) + O(n) + O(k) + O(1)
+= O(n + k)
+
+For decimal numbers where k = 10:
+= O(n + 10)
+= O(n)  [since n >> 10 for practical cases]
+
+TOTAL SPACE COMPLEXITY:
+-----------------------
+Including input array: O(n) [input]
+Plus auxiliary space: O(n + k) [additional]
+Total: O(n + n + k) = O(2n + k) = O(n)
+
+Space Complexity: O(n + k) auxiliary, O(n) when k is constant
+
+═══════════════════════════════════════════════════════════════════════════════
+COMPARISON WITH OTHER SORTING ALGORITHMS
+═══════════════════════════════════════════════════════════════════════════════
+
+Algorithm        | Best Case    | Average Case | Worst Case   | Space    | Stable
+-----------------|--------------|--------------|--------------|----------|--------
+Radix Sort       | O(d(n+k))    | O(d(n+k))    | O(d(n+k))    | O(n+k)   | Yes
+Counting Sort    | O(n+k)       | O(n+k)       | O(n+k)       | O(k)     | Yes
+Quicksort        | O(n log n)   | O(n log n)   | O(n²)        | O(log n) | No
+Merge Sort       | O(n log n)   | O(n log n)   | O(n log n)   | O(n)     | Yes
+Heap Sort        | O(n log n)   | O(n log n)   | O(n log n)   | O(1)     | No
+Bubble Sort      | O(n)         | O(n²)        | O(n²)        | O(1)     | Yes
+Insertion Sort   | O(n)         | O(n²)        | O(n²)        | O(1)     | Yes
+
+WHEN IS RADIX SORT BETTER?
+---------------------------
+
+Radix sort outperforms comparison-based sorts when:
+1. d (number of digits) is small
+2. k (digit range) is small
+3. n (number of elements) is large
+4. Numbers are integers or can be represented as integers
+
+Example comparison for our array (n=11, d=3, k=10):
+- Radix Sort: O(3 × (11 + 10)) = O(63)
+- Merge Sort: O(11 × log₂(11)) ≈ O(11 × 3.46) ≈ O(38)
+- Quicksort Average: O(11 × log₂(11)) ≈ O(38)
+
+For n=11, comparison sorts are comparable or slightly better.
+
+But for n=1000, d=3, k=10:
+- Radix Sort: O(3 × (1000 + 10)) ≈ O(3030)
+- Merge Sort: O(1000 × log₂(1000)) ≈ O(1000 × 10) = O(10000)
+- Radix Sort is 3× faster!
+
+WHEN SHOULD YOU AVOID RADIX SORT?
+----------------------------------
+
+1. When d (digits) is very large (e.g., 64-bit integers)
+   - Time becomes O(64 × n) which may be worse than O(n log n)
+
+2. When k (range) is very large
+   - Space for counting array becomes prohibitive
+   - Counting sort becomes inefficient
+
+3. When sorting floating-point numbers
+   - Digit extraction is complex and slow
+
+4. When stability is not required and space is limited
+   - In-place algorithms like quicksort may be better
+
+═══════════════════════════════════════════════════════════════════════════════
+MATHEMATICAL PROOF OF CORRECTNESS
+═══════════════════════════════════════════════════════════════════════════════
+
+THEOREM: LSD Radix Sort correctly sorts an array of non-negative integers.
+
+PROOF BY INDUCTION:
+
+Base Case (After processing 1 digit):
+- After first pass (ones digit), all numbers are grouped correctly by ones digit
+- Within each group, relative order is preserved (stability)
+- Array is "sorted" by rightmost digit ✓
+
+Inductive Hypothesis:
+- Assume after processing i digits (from right), array is correctly sorted
+  based on the rightmost i digits
+
+Inductive Step (Processing digit i+1):
+- Counting sort on digit i+1 groups numbers by that digit
+- Because counting sort is stable, numbers with same digit i+1 maintain
+  their relative order from previous pass
+- Since they were already sorted by rightmost i digits (inductive hypothesis),
+  and now also sorted by digit i+1, they are correctly sorted by
+  rightmost i+1 digits ✓
+
+Conclusion:
+- After processing all d digits, array is correctly sorted by all d digits
+- Therefore, array is completely sorted ∎
+
+This proof relies on the STABILITY of counting sort - this is why stability
+is crucial for radix sort's correctness!
+
+═══════════════════════════════════════════════════════════════════════════════
+PRACTICAL CONSIDERATIONS
+═══════════════════════════════════════════════════════════════════════════════
+
+1. CONSTANT FACTORS:
+   Although O(d(n+k)) looks efficient, the constant factors can be significant:
+   - Multiple array copies per digit
+   - Modulo and division operations to extract digits
+   - Cache misses due to non-local memory access
+
+2. DIGIT REPRESENTATION:
+   For better performance, can use different bases:
+   - Binary radix (base 2): d = number of bits
+   - Hexadecimal radix (base 16): d = number of hex digits
+   - Byte radix (base 256): d = number of bytes
+
+3. MEMORY LOCALITY:
+   Radix sort has poor cache performance compared to quicksort or mergesort
+   because it accesses array elements in unpredictable patterns.
+
+4. PARALLELIZATION:
+   Radix sort is harder to parallelize than divide-and-conquer algorithms
+   like merge sort or quicksort.
+
+5. PRACTICAL OPTIMIZATION:
+   Hybrid approaches work well:
+   - Use radix sort for first few passes
+   - Switch to quicksort when sublists are small
+
+═══════════════════════════════════════════════════════════════════════════════
+SUMMARY TABLE
+═══════════════════════════════════════════════════════════════════════════════
+
+PROPERTY                  | VALUE
+--------------------------|--------------------------------------------------
+Algorithm Type            | Non-comparative, Distribution Sort
+Approach                  | LSD (Least Significant Digit)
+Stable                    | Yes (crucial for correctness)
+In-place                  | No (requires O(n+k) extra space)
+--------------------------|--------------------------------------------------
+Time Complexity           | O(d × (n + k))
+  - Best Case             | O(d × (n + k))
+  - Average Case          | O(d × (n + k))
+  - Worst Case            | O(d × (n + k))
+--------------------------|--------------------------------------------------
+Space Complexity          | O(n + k)
+  - Auxiliary Space       | O(n + k)
+  - Total Space           | O(n + k)
+--------------------------|--------------------------------------------------
+Parameters                |
+  - n                     | Number of elements
+  - d                     | Number of digits in maximum value
+  - k                     | Range of digit values (10 for decimal)
+--------------------------|--------------------------------------------------
+Practical Performance     |
+  - Small n               | Comparable to O(n log n) sorts
+  - Large n, small d      | Better than O(n log n) sorts
+  - Large d               | Worse than O(n log n) sorts
+--------------------------|--------------------------------------------------
+Best Use Cases            | - Integer keys
+                          | - Fixed-length strings
+                          | - Small digit count
+                          | - Need stability
+--------------------------|--------------------------------------------------
+Avoid When                | - Floating-point numbers
+                          | - Variable-length strings
+                          | - Large digit count
+                          | - Limited memory
+
+═══════════════════════════════════════════════════════════════════════════════
+CONCLUSION
+═══════════════════════════════════════════════════════════════════════════════
+
+Radix sort achieves O(d × (n + k)) time complexity by avoiding direct
+comparisons between elements. Instead, it exploits the structure of integers
+by processing them digit by digit.
+
+For the assignment array with n=11, d=3, k=10:
+- Time Complexity: O(3 × (11 + 10)) = O(63) operations
+- Space Complexity: O(11 + 10) = O(21) extra space
+- Comparison Count: 0 (non-comparative algorithm)
+- Passes Required: 3 (one per digit position)
+
+The algorithm is particularly efficient when:
+1. The number of digits (d) is small
+2. The range of digits (k) is small
+3. The number of elements (n) is large
+4. Stability is required
+
+For typical integer sorting with moderate ranges, radix sort provides excellent
+performance that can outperform comparison-based algorithms while maintaining
+stability.
+
+═══════════════════════════════════════════════════════════════════════════════
+END OF BIG-OH ANALYSIS
+═══════════════════════════════════════════════════════════════════════════════
