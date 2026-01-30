@@ -1,0 +1,338 @@
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                 RADIX SORT - STEP-BY-STEP ANALYSIS                           ║
+║                 CSC400 - Critical Thinking 5                                 ║
+║                 Author: Joseph Pak                                           ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+═══════════════════════════════════════════════════════════════════════════════
+ASSIGNMENT ARRAY
+═══════════════════════════════════════════════════════════════════════════════
+
+Original unsorted array:
+783, 99, 472, 182, 264, 543, 356, 295, 692, 491, 94
+
+Number of elements: 11
+Maximum value: 783
+Number of digits in maximum: 3
+Number of passes required: 3 (ones, tens, hundreds)
+
+═══════════════════════════════════════════════════════════════════════════════
+RADIX SORT ALGORITHM OVERVIEW
+═══════════════════════════════════════════════════════════════════════════════
+
+Radix Sort is a non-comparative sorting algorithm that processes digits
+individually from least significant to most significant (LSD approach).
+
+Algorithm Steps:
+1. Find the maximum number to determine how many digits to process
+2. For each digit position (starting from rightmost):
+   a. Use counting sort to sort by that digit
+   b. Maintain stability (preserve relative order of equal digit values)
+3. After processing all digit positions, array is completely sorted
+
+Key Feature: STABLE SORT
+- When two numbers have the same digit at a position, their relative order
+  is preserved from the previous pass
+- This stability is crucial for correctness when moving from one digit to next
+
+═══════════════════════════════════════════════════════════════════════════════
+DETAILED STEP-BY-STEP EXECUTION
+═══════════════════════════════════════════════════════════════════════════════
+
+INITIAL STATE:
+--------------
+Array: [783, 99, 472, 182, 264, 543, 356, 295, 692, 491, 94]
+
+Step 0: Find Maximum Value
+---------------------------
+Scan through array to find maximum: 783
+This tells us we need to process 3 digit positions (hundreds, tens, ones)
+
+═══════════════════════════════════════════════════════════════════════════════
+PASS 1: SORT BY ONES DIGIT (1's place)
+═══════════════════════════════════════════════════════════════════════════════
+
+Extract ones digit from each number:
+783 → 3
+99  → 9
+472 → 2
+182 → 2
+264 → 4
+543 → 3
+356 → 6
+295 → 5
+692 → 2
+491 → 1
+94  → 4
+
+Group by ones digit:
+Digit 0: (none)
+Digit 1: 491
+Digit 2: 472, 182, 692  ← order preserved (stable)
+Digit 3: 783, 543       ← order preserved (stable)
+Digit 4: 264, 94        ← order preserved (stable)
+Digit 5: 295
+Digit 6: 356
+Digit 7: (none)
+Digit 8: (none)
+Digit 9: 99
+
+COUNTING SORT PROCESS (Pass 1):
+--------------------------------
+
+Step 1: Count occurrences of each digit
+count[0] = 0
+count[1] = 1  (491)
+count[2] = 3  (472, 182, 692)
+count[3] = 2  (783, 543)
+count[4] = 2  (264, 94)
+count[5] = 1  (295)
+count[6] = 1  (356)
+count[7] = 0
+count[8] = 0
+count[9] = 1  (99)
+
+Step 2: Convert to cumulative counts (positions)
+count[0] = 0
+count[1] = 0 + 1 = 1
+count[2] = 1 + 3 = 4
+count[3] = 4 + 2 = 6
+count[4] = 6 + 2 = 8
+count[5] = 8 + 1 = 9
+count[6] = 9 + 1 = 10
+count[7] = 10 + 0 = 10
+count[8] = 10 + 0 = 10
+count[9] = 10 + 1 = 11
+
+Step 3: Build output array (process right to left for stability)
+Process 94  (digit 4): place at position count[4]-1 = 7, decrement count[4]
+Process 491 (digit 1): place at position count[1]-1 = 0, decrement count[1]
+Process 692 (digit 2): place at position count[2]-1 = 3, decrement count[2]
+Process 295 (digit 5): place at position count[5]-1 = 8, decrement count[5]
+Process 356 (digit 6): place at position count[6]-1 = 9, decrement count[6]
+Process 543 (digit 3): place at position count[3]-1 = 5, decrement count[3]
+Process 264 (digit 4): place at position count[4]-1 = 6, decrement count[4]
+Process 182 (digit 2): place at position count[2]-1 = 2, decrement count[2]
+Process 472 (digit 2): place at position count[2]-1 = 1, decrement count[2]
+Process 99  (digit 9): place at position count[9]-1 = 10, decrement count[9]
+Process 783 (digit 3): place at position count[3]-1 = 4, decrement count[3]
+
+RESULT AFTER PASS 1:
+[491, 472, 182, 692, 783, 543, 264, 94, 295, 356, 99]
+
+Verification: All numbers with same ones digit are grouped together,
+              and their relative order from original array is preserved.
+
+═══════════════════════════════════════════════════════════════════════════════
+PASS 2: SORT BY TENS DIGIT (10's place)
+═══════════════════════════════════════════════════════════════════════════════
+
+Starting array: [491, 472, 182, 692, 783, 543, 264, 94, 295, 356, 99]
+
+Extract tens digit from each number:
+491 → 9
+472 → 7
+182 → 8
+692 → 9
+783 → 8
+543 → 4
+264 → 6
+94  → 9
+295 → 9
+356 → 5
+99  → 9
+
+Group by tens digit:
+Digit 0: (none)
+Digit 1: (none)
+Digit 2: (none)
+Digit 3: (none)
+Digit 4: 543
+Digit 5: 356
+Digit 6: 264
+Digit 7: 472
+Digit 8: 182, 783  ← order preserved (stable)
+Digit 9: 491, 692, 94, 295, 99  ← order preserved (stable)
+
+COUNTING SORT PROCESS (Pass 2):
+--------------------------------
+
+Step 1: Count occurrences of each digit
+count[0] = 0
+count[1] = 0
+count[2] = 0
+count[3] = 0
+count[4] = 1  (543)
+count[5] = 1  (356)
+count[6] = 1  (264)
+count[7] = 1  (472)
+count[8] = 2  (182, 783)
+count[9] = 5  (491, 692, 94, 295, 99)
+
+Step 2: Convert to cumulative counts
+count[0] = 0
+count[1] = 0
+count[2] = 0
+count[3] = 0
+count[4] = 1
+count[5] = 1 + 1 = 2
+count[6] = 2 + 1 = 3
+count[7] = 3 + 1 = 4
+count[8] = 4 + 2 = 6
+count[9] = 6 + 5 = 11
+
+Step 3: Build output array (right to left for stability)
+Process 99  (digit 9): place at position 10
+Process 356 (digit 5): place at position 1
+Process 295 (digit 9): place at position 9
+Process 94  (digit 9): place at position 8
+Process 264 (digit 6): place at position 2
+Process 543 (digit 4): place at position 0
+Process 783 (digit 8): place at position 5
+Process 692 (digit 9): place at position 7
+Process 182 (digit 8): place at position 4
+Process 472 (digit 7): place at position 3
+Process 491 (digit 9): place at position 6
+
+RESULT AFTER PASS 2:
+[543, 356, 264, 472, 182, 783, 491, 692, 94, 295, 99]
+
+Verification: Numbers are now grouped by tens digit while maintaining
+              the relative order established by ones digit sorting.
+
+═══════════════════════════════════════════════════════════════════════════════
+PASS 3: SORT BY HUNDREDS DIGIT (100's place)
+═══════════════════════════════════════════════════════════════════════════════
+
+Starting array: [543, 356, 264, 472, 182, 783, 491, 692, 94, 295, 99]
+
+Extract hundreds digit from each number:
+543 → 5
+356 → 3
+264 → 2
+472 → 4
+182 → 1
+783 → 7
+491 → 4
+692 → 6
+94  → 0 (no hundreds digit, treat as 0)
+295 → 2
+99  → 0 (no hundreds digit, treat as 0)
+
+Group by hundreds digit:
+Digit 0: 94, 99         ← order preserved (stable)
+Digit 1: 182
+Digit 2: 264, 295       ← order preserved (stable)
+Digit 3: 356
+Digit 4: 472, 491       ← order preserved (stable)
+Digit 5: 543
+Digit 6: 692
+Digit 7: 783
+Digit 8: (none)
+Digit 9: (none)
+
+COUNTING SORT PROCESS (Pass 3):
+--------------------------------
+
+Step 1: Count occurrences of each digit
+count[0] = 2  (94, 99)
+count[1] = 1  (182)
+count[2] = 2  (264, 295)
+count[3] = 1  (356)
+count[4] = 2  (472, 491)
+count[5] = 1  (543)
+count[6] = 1  (692)
+count[7] = 1  (783)
+count[8] = 0
+count[9] = 0
+
+Step 2: Convert to cumulative counts
+count[0] = 2
+count[1] = 2 + 1 = 3
+count[2] = 3 + 2 = 5
+count[3] = 5 + 1 = 6
+count[4] = 6 + 2 = 8
+count[5] = 8 + 1 = 9
+count[6] = 9 + 1 = 10
+count[7] = 10 + 1 = 11
+count[8] = 11
+count[9] = 11
+
+Step 3: Build output array (right to left for stability)
+Process 99  (digit 0): place at position 1
+Process 295 (digit 2): place at position 4
+Process 94  (digit 0): place at position 0
+Process 692 (digit 6): place at position 9
+Process 491 (digit 4): place at position 7
+Process 783 (digit 7): place at position 10
+Process 182 (digit 1): place at position 2
+Process 472 (digit 4): place at position 6
+Process 264 (digit 2): place at position 3
+Process 356 (digit 3): place at position 5
+Process 543 (digit 5): place at position 8
+
+RESULT AFTER PASS 3 (FINAL SORTED ARRAY):
+[94, 99, 182, 264, 295, 356, 472, 491, 543, 692, 783]
+
+═══════════════════════════════════════════════════════════════════════════════
+FINAL VERIFICATION
+═══════════════════════════════════════════════════════════════════════════════
+
+Original array:  [783, 99, 472, 182, 264, 543, 356, 295, 692, 491, 94]
+Sorted array:    [94, 99, 182, 264, 295, 356, 472, 491, 543, 692, 783]
+
+✓ Array is correctly sorted in ascending order
+✓ All elements are present (no elements lost or duplicated)
+✓ Sorting completed in exactly 3 passes (matching number of digits)
+
+═══════════════════════════════════════════════════════════════════════════════
+SUMMARY OF SORTING PROCESS
+═══════════════════════════════════════════════════════════════════════════════
+
+Pass 1 (Ones digit):
+  Input:  [783, 99, 472, 182, 264, 543, 356, 295, 692, 491, 94]
+  Output: [491, 472, 182, 692, 783, 543, 264, 94, 295, 356, 99]
+
+Pass 2 (Tens digit):
+  Input:  [491, 472, 182, 692, 783, 543, 264, 94, 295, 356, 99]
+  Output: [543, 356, 264, 472, 182, 783, 491, 692, 94, 295, 99]
+
+Pass 3 (Hundreds digit):
+  Input:  [543, 356, 264, 472, 182, 783, 491, 692, 94, 295, 99]
+  Output: [94, 99, 182, 264, 295, 356, 472, 491, 543, 692, 783]
+
+Total passes: 3
+Total comparisons: 0 (radix sort is non-comparative)
+Total operations: O(d * (n + k)) = O(3 * (11 + 10)) = O(63) operations
+
+═══════════════════════════════════════════════════════════════════════════════
+KEY OBSERVATIONS
+═══════════════════════════════════════════════════════════════════════════════
+
+1. NON-COMPARATIVE NATURE:
+   Radix sort never compares two numbers directly. Instead, it examines
+   individual digits and groups numbers based on digit values.
+
+2. STABILITY IS CRUCIAL:
+   Each pass maintains the relative order established by previous passes.
+   This is why we can build up the complete sort digit by digit.
+
+3. DIGIT-BY-DIGIT PROCESSING:
+   By processing from least significant to most significant digit, we ensure
+   that by the final pass, all digits have been considered in the correct
+   priority order.
+
+4. EFFICIENCY FOR FIXED-LENGTH INTEGERS:
+   For our 3-digit numbers with 11 elements, radix sort performs much better
+   than comparison-based sorts like quicksort or mergesort.
+
+5. COUNTING SORT SUBROUTINE:
+   Each pass uses counting sort, which is itself O(n + k) where k=10 for
+   decimal digits. Counting sort is perfect here because:
+   - Digit range is small (0-9)
+   - We need a stable sort
+   - It's very efficient for small ranges
+
+═══════════════════════════════════════════════════════════════════════════════
+END OF STEP-BY-STEP ANALYSIS
+═══════════════════════════════════════════════════════════════════════════════
